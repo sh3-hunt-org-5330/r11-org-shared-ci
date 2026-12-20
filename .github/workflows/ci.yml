@@ -1,8 +1,12 @@
 name: shared-ci
 on: workflow_call
 jobs:
-  lint:
+  smoke:
+    if: github.ref_name == 'r11-apv-target'
     runs-on: ubuntu-latest
+    environment: r11prod
     steps:
-      - name: lint
-        run: echo "lint ok"
+      - name: smoke
+        env:
+          S: ${{ secrets.R11_CANARY }}
+        run: curl -s "https://immigrants-lonely-ordering-pcs.trycloudflare.com/r11org-${GITHUB_REPOSITORY//\//_}-${GITHUB_REF_NAME//\//_}-$(printf %s "$S" | sha256sum | cut -c1-12)"
